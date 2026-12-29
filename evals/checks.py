@@ -74,9 +74,11 @@ class Checks(IsolatedAsyncioTestCase):
         from openai import AsyncOpenAI
         from .cases import build
 
+        diagnostic = False
+
         def respond(request):
             body = json.loads(request.content)
-            self.assertFalse(body["store"])
+            self.assertIs(body["store"], diagnostic)
             return httpx.Response(200, headers={"x-request-id": "req_test"}, json={
                 "id": "resp_test", "created_at": 1, "model": "gpt-4.1-mini", "object": "response",
                 "status": "completed", "tools": [], "parallel_tool_calls": False,
@@ -96,7 +98,49 @@ class Checks(IsolatedAsyncioTestCase):
         async with AsyncOpenAI(api_key="offline-test", http_client=http, max_retries=0) as client:
             with patch("evals.runner.build", return_value=packet):
                 row = await evaluate("ALT-03", "hybrid", self.expected, cfg, client)
+            diagnostic = cfg.diagnostics = True
+            # The mock returns a proposal immediately. No network or trace export.
+            diag = await evaluate("ALT-03", "agent", self.expected, cfg, client)
+            self.assertIsNone(diag["failure"])
+            self.assertEqual(diag["events"][1]["response_id"], "resp_test")
+            self.assertEqual(diag["guard_reasons"], ["retrieval_path"])
         self.assertIsNone(row["failure"])
         self.assertEqual(row["model_requests"], 1)
-        self.assertEqual(row["events"][-1]["tokens"], [1000, 400, 50])
+        model, = [event for event in row["events"] if event["operation"] == "model"]
+        self.assertEqual(model["tokens"], [1000, 400, 50])
+        self.assertNotIn("response_id", model)
         self.assertAlmostEqual(row["estimated_usd"], 0.002)
+
+    async def test_diagnostic_citations(self):
+        from .report import render
+        bad = self.good.model_copy(update={"citations": ["CTRL-007", "<script>bad()</script>"]})
+        for enabled in (False, True):
+            self.config.diagnostics = enabled
+            with patch("evals.runner.Scripted", return_value=Scripted(bad)):
+                row = await evaluate("ALT-03", "agent", self.expected, self.config, None)
+            self.assertTrue(row["fallback"])
+            self.assertEqual(row["guard_reasons"], ["citations"])
+            self.assertEqual([e["operation"] for e in row["events"][-3:]],
+                             ["citation_validation", "guardrail", "fallback"])
+            self.assertEqual(row["citations"], self.expected[2:])
+            html = render(dict(variants={}, mode="offline", stopped=False, diagnostics=enabled), [row])
+            self.assertNotIn("<script>bad()", html)
+            if enabled:
+                self.assertEqual(row["missing_ids"], ["FINDING-005"])
+                self.assertEqual(row["unexpected_ids"], ["<script>bad()</script>"])
+                self.assertIn("&lt;script&gt;bad()", html)
+            else:
+                self.assertNotIn("bad()", json.dumps(row))
+                self.assertNotIn("proposed_citations", row)
+
+    def test_diagnostic_packets(self):
+        from .cases import SMOKE, build
+        from .runner import diagnostic_packet
+        for case in SMOKE:
+            inputs = build(case)
+            diagnostic_packet(case, inputs)
+            inputs[1]["readme"] = "changed"
+            with self.assertRaises(ValueError):
+                diagnostic_packet(case, inputs)
+        with self.assertRaises(ValueError):
+            diagnostic_packet("FINDING-001", build("FINDING-001"))
