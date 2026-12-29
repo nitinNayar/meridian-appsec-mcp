@@ -1,0 +1,257 @@
+{
+  "synthetic": true,
+  "architecture": "ARCH-001",
+  "revision": 2,
+  "services": [
+    {
+      "id": "A",
+      "name": "Customer API",
+      "repo": "customer-api",
+      "owner": "Digital Banking"
+    },
+    {
+      "id": "B",
+      "name": "Customer Processing",
+      "repo": "customer-processing",
+      "owner": "Customer Engineering"
+    },
+    {
+      "id": "C",
+      "name": "Customer Storage",
+      "repo": "customer-storage",
+      "owner": "Data Engineering"
+    },
+    {
+      "id": "D",
+      "name": "Statement Service",
+      "repo": "statement-service",
+      "owner": "Statements"
+    },
+    {
+      "id": "E",
+      "name": "Account Service",
+      "repo": "account-service",
+      "owner": "Core Banking"
+    },
+    {
+      "id": "F",
+      "name": "Document Service",
+      "repo": "document-service",
+      "owner": "Document Operations"
+    },
+    {
+      "id": "G",
+      "name": "Notification Service",
+      "repo": "notification-service",
+      "owner": "Customer Communications"
+    },
+    {
+      "id": "H",
+      "name": "Delivery Preferences",
+      "repo": "delivery-preferences",
+      "owner": "Customer Choices"
+    }
+  ],
+  "registers": [
+    {
+      "synthetic": true,
+      "repository": "customer-api",
+      "service_id": "A",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-002",
+          "name": "Profile card data minimisation",
+          "owner": "Digital Banking",
+          "requirement": "Display only the approved label and layout fields.",
+          "declared_version": "1.0",
+          "approval_id": "APR-002",
+          "evidence_status": "version_match"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-002",
+          "control_id": "CTRL-002",
+          "reviewed_version": "1.0",
+          "scope": "Display only the approved label and layout fields.",
+          "reviewer": "Application Security"
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "repository": "customer-processing",
+      "service_id": "B",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-001",
+          "name": "Customer information validation",
+          "owner": "Customer Engineering",
+          "requirement": "Use the reviewed display format when preparing profile labels.",
+          "declared_version": "2.0",
+          "approval_id": "APR-001",
+          "evidence_status": "version_mismatch"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-001",
+          "control_id": "CTRL-001",
+          "reviewed_version": "1.0",
+          "scope": "Use the reviewed display format when preparing profile labels.",
+          "reviewer": "Application Security"
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "repository": "customer-storage",
+      "service_id": "C",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-003",
+          "name": "Preference review evidence retention",
+          "owner": "Data Engineering",
+          "requirement": "Maintain a current review of the preference retention policy.",
+          "declared_version": "1.0",
+          "approval_id": null,
+          "evidence_status": "missing"
+        }
+      ],
+      "approvals": []
+    },
+    {
+      "synthetic": true,
+      "repository": "statement-service",
+      "service_id": "D",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-004",
+          "name": "Statement content",
+          "owner": "Statements",
+          "requirement": "Include only the agreed display fields and monthly totals.",
+          "declared_version": "1.0",
+          "approval_id": "APR-004",
+          "evidence_status": "version_match"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-004",
+          "control_id": "CTRL-004",
+          "reviewed_version": "1.0",
+          "scope": "Include only the agreed display fields and monthly totals.",
+          "reviewer": "Application Security"
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "repository": "account-service",
+      "service_id": "E",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-005",
+          "name": "Aggregate reporting",
+          "owner": "Core Banking",
+          "requirement": "Return monthly totals without transaction descriptions.",
+          "declared_version": "1.0",
+          "approval_id": "APR-005",
+          "evidence_status": "version_match"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-005",
+          "control_id": "CTRL-005",
+          "reviewed_version": "1.0",
+          "scope": "Return monthly totals without transaction descriptions.",
+          "reviewer": "Application Security"
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "repository": "document-service",
+      "service_id": "F",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-006",
+          "name": "Statement template review",
+          "owner": "Document Operations",
+          "requirement": "Obtain approval for each template revision.",
+          "declared_version": "2.0",
+          "approval_id": "APR-006",
+          "evidence_status": "version_mismatch"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-006",
+          "control_id": "CTRL-006",
+          "reviewed_version": "1.0",
+          "scope": "Obtain approval for each template revision.",
+          "reviewer": "Application Security"
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "repository": "notification-service",
+      "service_id": "G",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-007",
+          "name": "Notice content",
+          "owner": "Customer Communications",
+          "requirement": "Exclude balances and attachments from the notice.",
+          "declared_version": "1.0",
+          "approval_id": null,
+          "evidence_status": "missing"
+        }
+      ],
+      "approvals": []
+    },
+    {
+      "synthetic": true,
+      "repository": "delivery-preferences",
+      "service_id": "H",
+      "revision": "demo-1",
+      "architecture": "ARCH-001",
+      "controls": [
+        {
+          "id": "CTRL-008",
+          "name": "Default delivery choice",
+          "owner": "Customer Choices",
+          "requirement": "Do not send a notice without an enabled preference.",
+          "declared_version": "2.0",
+          "approval_id": "APR-008",
+          "evidence_status": "version_mismatch"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "APR-008",
+          "control_id": "CTRL-008",
+          "reviewed_version": "1.0",
+          "scope": "Do not send a notice without an enabled preference.",
+          "reviewer": "Application Security"
+        }
+      ]
+    }
+  ]
+}
