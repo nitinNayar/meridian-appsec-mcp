@@ -7,6 +7,7 @@ from typing import Literal
 from fastmcp import FastMCP
 
 import lab
+from review import Review
 
 mcp = FastMCP("Meridian Bank")
 data = json.loads(Path(__file__).with_name("snapshot.json").read_text(encoding="utf-8"))
@@ -39,6 +40,7 @@ context = {**metadata, "as_of": "2026-12-18T10:00:00Z", "snapshot": "MERIDIAN-02
 
 
 lab.validate(records["architecture"], metadata)
+review = Review(data, records, context)
 
 
 def select(source, service_id):
@@ -100,6 +102,18 @@ def get_build_evidence(service_id: Service | None = None) -> dict:
 def get_lab_evidence(view: lab.View, card_id: lab.Card | None = None) -> dict:
     """Read LAB-03 only. Start with observation. Request DOC-L1 for the developer README. For view card supply one explicit card_id. Never fetch alternative cards together."""
     return {**metadata, "item": "LAB-03", "view": view, **lab.evidence(view, card_id)}
+
+
+@mcp.tool(annotations=read_only)
+def get_review_summary(service_id: Service | None = None,
+                       case_id: Literal["CASE-001", "CASE-002"] | None = None,
+                       report_at: str | None = None, simulate_outage: bool = False) -> dict:
+    """Summarise synthetic approval gaps, original findings and cloud freshness.
+    Omit filters for all services or choose one service OR case. Optional report_at
+    adds a UTC clock (e.g. 2026-12-29T01:26:00Z). Only simulate a Jira timeout
+    on explicit request. Keep cloud actions separate. Humans decide closure.
+    """
+    return review.summary(service_id, case_id, report_at, simulate_outage)
 
 
 if __name__ == "__main__":

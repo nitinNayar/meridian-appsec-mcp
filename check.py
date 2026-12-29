@@ -47,10 +47,14 @@ async def check_lab(client):
     for card in ("claim-only", "same-review", "changed-build", "different-use"):
         answer = await read(tool, view="card", card_id=card)
         assert answer["card"]["id"] == card and "cards" not in answer
+        comparison = answer["exact_comparison"]
         if card == "claim-only":
+            assert comparison == {"artifact_match": None, "scope_match": None}
             for value in (first, doc, answer):
                 assert "LAB-REVIEW" not in json.dumps(value) and "prior_review" not in value
             continue
+        assert comparison == {"artifact_match": card != "changed-build",
+                              "scope_match": card != "different-use"}
         prior = answer["prior_review"]
         assert prior["id"] == answer["card"]["review_id"] == "LAB-REVIEW-01"
         assert (prior["scope"] != answer["card"]["scope"]) == (card == "different-use")
@@ -66,10 +70,10 @@ async def check_lab(client):
 async def main():
     async with Client(sys.argv[1] if len(sys.argv) > 1 else mcp) as client:
         tools = await client.list_tools()
-        assert len(tools) == 10 and {t.name for t in tools} == {
+        assert len(tools) == 11 and {t.name for t in tools} == {
             "get_service_catalogue", "get_security_controls", "get_scanner_findings",
             "get_cloud_inventory", "get_service_documentation", "get_security_policies",
-            "get_review_records", "get_architecture", "get_build_evidence", "get_lab_evidence"}
+            "get_review_records", "get_architecture", "get_build_evidence", "get_lab_evidence", "get_review_summary"}
         assert all(t.annotations.read_only_hint for t in tools)
         await check_lab(client)
         services = (await client.call_tool("get_service_catalogue", {})).data
@@ -92,6 +96,24 @@ async def main():
             value = (await client.call_tool(name, kwargs)).data
             assert value["synthetic"] and value["snapshot"] == "MERIDIAN-02"
             return value
+
+        summary = "get_review_summary"
+        portfolio = await call(summary, report_at="2026-12-29T01:26:00Z")
+        counts = portfolio["counts"]
+        assert counts["services"] == counts["controls"] == 8 and counts["findings"] == 5
+        assert counts["severity"] == {"WARNING": 3, "INFO": 2}
+        assert counts["version_status"] == {"match": 3, "mismatch": 3, "missing": 2}
+        assert counts["approval_requests"] == 5 and counts["follow_ups"] == 13
+        assert counts["snapshot_freshness"] == {"fresh": 7, "stale": 1}
+        assert counts["report_freshness"] == {"stale": 8}
+        statement = await call(summary, case_id="CASE-002")
+        assert statement["counts"]["approval_requests"] == 4
+        assert (await call(summary, case_id="CASE-001"))["counts"]["approval_requests"] == 2
+        assert (await call(summary, service_id="G", simulate_outage=True))["jira_status"] == "unavailable"
+        for args in ({"service_id": "Z"}, {"case_id": "CASE-003"}, {"report_at": "yesterday"},
+                     {"service_id": "B", "case_id": "CASE-001"}):
+            assert (await client.call_tool(summary, args, raise_on_error=False)).is_error
+        print("PASS two clocks, severity, five approval requests, case filters and Jira timeout")
 
         wiz = await call("get_cloud_inventory")
         assert wiz["source"] == "Wiz" and len(wiz["records"]) == 8
