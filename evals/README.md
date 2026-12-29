@@ -67,3 +67,9 @@ For a new paid two-case replay, append `--diagnostics` to the live command with 
 Omit `--diagnostics` to return to redacted operation. Project data controls still apply. Enabling storage cannot restore details from earlier runs. The HTML comparison remains available even if the hosted response panel cannot load.
 
 Run `python -m unittest evals.checks evals.trace_checks -v` in a separate process. Tests use local capture and mocked HTTP. No hosted trace or API credit is needed.
+
+### Reading a diagnostic rerun
+
+The terminal reports HTTP status per trace upload batch and a request ID when available. For HTTP 400, field hints show known field names found in the error. They cannot establish the cause. The diagnostic hook uses the pinned SDK's internal exporter client and omits the response body. A 2xx receipt indicates HTTP acceptance, without guaranteeing dashboard availability.
+
+Check each agent row in runs.jsonl. A correct action with prose in the citations array fails the exact-ID check. If Jira is unavailable, null approval fields mean unknown and the expected action is retry_jira. The runner exits unsuccessfully when a raw check fails even if the Python fallback passes. Trace delivery is separate from those scores.

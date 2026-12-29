@@ -18,7 +18,7 @@ class Capture(TracingProcessor):
         self.spans.append(span.export())
 
     def on_trace_start(self, trace):
-        pass
+        self.metadata = trace.export()["metadata"]
 
     def on_trace_end(self, trace):
         pass
@@ -47,6 +47,8 @@ class NativeTraceTests(IsolatedAsyncioTestCase):
                 row = await evaluate("ALT-03", "agent", ["WARNING", "retry_jira",
                                                          "FINDING-005", "CTRL-007"], cfg, None)
             self.assertFalse(row["failure"])
+            self.assertEqual(capture.metadata["diagnostics"], str(enabled).lower())
+            self.assertTrue(all(isinstance(v, str) for v in capture.metadata.values()))
             self.assertEqual({s["trace_id"] for s in capture.spans}, {row["trace_id"]})
             custom = [s["span_data"] for s in capture.spans if s["span_data"]["type"] == "custom"]
             by_name = {s["name"]: s["data"] for s in custom}
