@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "source": "Hand-authored business scenarios derived from the repository diagrams. These are not runtime traces.",
+  "architecture": "ARCH-001",
+  "revision": 2,
+  "scenarios": [
+    {
+      "id": "profile-default",
+      "case": "CASE-001",
+      "title": "Profile card without a saved layout",
+      "assumptions": ["No saved preferences"],
+      "entry": "A1",
+      "steps": [
+        {"from":"A1","to":"A2"},
+        {"from":"A2","to":"B1","service_call":"AB","operation":"Request profile summary"},
+        {"from":"B1","to":"B2"},
+        {"from":"B2","to":"C1","service_call":"BC","operation":"Read display preferences"},
+        {"from":"C1","to":"C2","condition":"No saved preferences"},
+        {"from":"B1","to":"B3"},
+        {"from":"A1","to":"A3"}
+      ]
+    },
+    {
+      "id": "statement-no-notice",
+      "case": "CASE-002",
+      "title": "Statement with saved layout and no saved delivery choice",
+      "assumptions": ["Saved layout exists", "No saved choice"],
+      "entry": "D1",
+      "steps": [
+        {"from":"D1","to":"B1","service_call":"DB","operation":"Request profile summary"},
+        {"from":"B1","to":"B2"},
+        {"from":"B2","to":"C1","service_call":"BC","operation":"Read display preferences"},
+        {"from":"B1","to":"B3"},
+        {"from":"D1","to":"E1","service_call":"DE","operation":"Summarise month"},
+        {"from":"E1","to":"E2"},
+        {"from":"D1","to":"D2"},
+        {"from":"D1","to":"F1","service_call":"DF","operation":"Render statement"},
+        {"from":"F1","to":"F2"},
+        {"from":"D1","to":"G1","service_call":"DG","operation":"Request notice"},
+        {"from":"G1","to":"H1","service_call":"GH","operation":"Read delivery choice"},
+        {"from":"H1","to":"H2","condition":"No saved choice"}
+      ]
+    },
+    {
+      "id": "notice-enabled",
+      "case": "CASE-002",
+      "title": "Alternate notice branch only",
+      "assumptions": ["Notices enabled"],
+      "entry": "G1",
+      "steps": [
+        {"from":"G1","to":"H1","service_call":"GH","operation":"Read delivery choice"},
+        {"from":"G1","to":"G2","condition":"Notices enabled"}
+      ]
+    }
+  ]
+}

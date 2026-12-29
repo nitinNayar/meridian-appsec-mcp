@@ -1,6 +1,6 @@
 # Meridian Bank MCP
 
-Nine read-only tools over synthetic data. No live bank, scanner or model connection. No API secrets required by the Python server.
+Ten read-only tools over synthetic data. No live bank, scanner or model connection. No API secrets required by the Python server.
 
 | Tool | Input | Expected result |
 |---|---|---|
@@ -33,6 +33,20 @@ The seven new tools read files in fixtures/ with a fixed clock of 18 December 20
 
 These are tool retrieval checks. The model interprets the results. No background sync, automated disposition or production security assessment is performed.
 
+## Stage 3A · Synthetic design
+
+Call `get_architecture` with `workflow` set to `profile-default`, `profile-preview`, `statement-no-notice` or `notice-enabled`. Omit it for the original map. Named workflows return ordered steps, function and sequence Mermaid diagrams, participants and assumptions. The preview imports a library inside B. The diagrams describe the fixture only.
+
+Use `get_lab_evidence` for LAB-03. Request one view per call.
+
+| Input | Result |
+|---|---|
+| `{"view":"observation"}` | Single-repository exercise, separate from scanner counts |
+| `{"view":"DOC-L1"}` | Library author's README |
+| `{"view":"card","card_id":"different-use"}` | One evidence packet and its referenced review, if any |
+
+Other card IDs are `claim-only`, `same-review` and `changed-build`. Start a fresh chat for each variant. The tool limits each response to one card. It does not isolate separate calls in a conversation.
+
 ## Local test
 
 From this folder with Python 3.14 (tested locally), run
@@ -52,10 +66,10 @@ In another terminal in this folder run `.venv/bin/python check.py http://127.0.0
 2. Sign in at https://horizon.prefect.io/ using GitHub. Grant the integration access to this repo only. Select it for managed hosting.
 3. Pick an available server name. Set Entrypoint to `server.py:mcp` and Requirements to `requirements.txt`. Enable authentication. Deploy and copy the full MCP URL shown by Gateway.
 4. Run the two original tools with empty inputs and try the Stage 2 examples in Gateway Inspector. Compare against the table above. If deployment fails, check the build log for Python compatibility and package availability before changing versions.
-5. On https://chatgpt.com/plugins select Add → Add custom MCP server. Name it Meridian Bank, paste the MCP URL, choose OAuth and complete sign-in when prompted. Review the two discovered tools and finish creating the plugin. Install it from personal plugins.
-6. In a new chat, select Meridian Bank. Ask “Call both Meridian Bank tools. Join the registers to services by ID, show owners and approval version status, then explain CTRL-006 with its approval ID.” Expect Document Service v2.0 and APR-006 v1.0.
+5. On https://chatgpt.com/plugins select Add → Add custom MCP server. Name it Meridian Bank, paste the MCP URL, choose OAuth and complete sign-in when prompted. Review the ten discovered tools and finish creating the plugin. Install it from personal plugins.
+6. In a new chat, select Meridian Bank. Ask “Call get_service_catalogue and get_security_controls. Join the registers to services by ID, show owners and approval version status, then explain CTRL-006 with its approval ID.” Expect Document Service v2.0 and APR-006 v1.0.
 7. If ChatGPT cannot connect, confirm the Inspector works, check the endpoint and OAuth account, then reconnect. Keep authentication enabled. Inspector success alone does not verify ChatGPT integration.
 
-Confirm Gateway deploys the master branch and verify the deployed commit. Review snapshot changes before pushing. Keep snapshot.json and fixtures/ together. Update them explicitly when source records change. If ChatGPT lists only two tools after rollout, refresh tool discovery and verify the nine names before recording.
+Confirm Gateway deploys the master branch and verify the deployed commit. Review snapshot changes before pushing. Keep snapshot.json and fixtures/ together. Update them explicitly when source records change. If ChatGPT lists fewer than ten tools after rollout, refresh tool discovery and verify the ten names before recording.
 
 [Gateway guide](https://gofastmcp.com/docs/deployment/fastmcp-gateway) · [ChatGPT plugin quickstart](https://developers.openai.com/plugins/quickstart)

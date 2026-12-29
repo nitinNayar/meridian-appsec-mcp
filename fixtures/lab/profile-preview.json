@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "item": "LAB-03",
+  "scenario": "profile-preview",
+  "extends": "profile-default",
+  "architecture": "ARCH-001",
+  "revision": 2,
+  "provenance": "Hand-authored illustration only",
+  "library": {
+    "id": "L1",
+    "repo": "meridian-display-controls",
+    "version": "1.2.0",
+    "symbol": "preview.sanitize_label",
+    "runs_in": "B",
+    "documentation": "meridian-display-controls/README.md",
+    "claim_id": "DOC-L1"
+  },
+  "steps": [
+    {
+      "from": "A1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "B1",
+      "service_call": "AB",
+      "operation": "Request profile summary"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "C1",
+      "service_call": "BC",
+      "operation": "Read display preferences"
+    },
+    {
+      "from": "C1",
+      "to": "C2",
+      "condition": "No saved preferences"
+    },
+    {
+      "from": "B1",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "L1",
+      "kind": "local_import"
+    },
+    {
+      "from": "A1",
+      "to": "A3"
+    }
+  ],
+  "examples": [
+    {
+      "input": "  Mira\nPatel  ",
+      "helper_result": "Mira Patel",
+      "preview_label": "Mira Patel"
+    },
+    {
+      "input": "   ",
+      "helper_result": "rejected",
+      "preview_label": null
+    }
+  ]
+}
