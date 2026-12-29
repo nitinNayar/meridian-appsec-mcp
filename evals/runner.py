@@ -29,6 +29,19 @@ review, otherwise verify scope. Use only the supplied evidence."""
 CLOCK = time.perf_counter
 
 
+# Only the two reviewed synthetic smoke packets may opt into stored payloads.
+DIAGNOSTIC_PACKETS = {
+    "FINDING-004": "6be1f54bd85207a23dc51ad1a3369f381aa2e1e4a6c8ddc5cc9d15d948759ca4",
+    "ALT-03": "ffc7222ea192eac3a7f0119a70b37b23a135321849fc78a59acf98bd02b73030",
+}
+
+
+def diagnostic_packet(case, inputs):
+    digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    if DIAGNOSTIC_PACKETS.get(case) != digest:
+        raise ValueError("Diagnostics require unchanged synthetic smoke fixtures")
+
+
 def estimate(tokens, rates):
     if tokens is None or rates is None:
         return None
@@ -97,8 +110,18 @@ class Recorder(RunHooks):
             tokens = [entry.input_tokens, entry.input_tokens_details.cached_tokens, entry.output_tokens]
             cost = estimate(tokens, self.config.rates)
             event.update(tokens=tokens, request_id=response.request_id, estimated_usd=cost)
+            if getattr(self.config, "diagnostics", False):
+                event["response_id"] = response.response_id
             self.config.spent += cost
         self.end(event, "ok")
+        if self.config.live:
+            with custom_span("Model usage estimate", data={
+                "step": event["step"], "input_tokens": tokens[0], "cached_tokens": tokens[1],
+                "output_tokens": tokens[2], "estimated_usd": cost,
+                "rate_date": getattr(self.config, "rate_date", None),
+                "request_id": response.request_id, "elapsed_ms": event["elapsed_ms"],
+            }):
+                pass
 
     async def on_tool_start(self, context, agent, tool):
         self.tool_call_id = getattr(context, "tool_call_id", None)
@@ -121,13 +144,22 @@ class Recorder(RunHooks):
             self.seen.add(name)
             self.end(event, "upstream_unavailable" if name == "evidence" and
                      payload["jira"] == "unavailable" else "ok")
+            with custom_span("Lookup outcome", data={
+                "tool": name, "attempt": self.attempts, "transport": event["transport"],
+                "outcome": event["outcome"], "payload_bytes": event["payload_bytes"],
+            }):
+                pass
             return encoded
         return read_packet
 
 
 async def evaluate(case, variant, expected, cfg, client):
     start = CLOCK()
-    finding, evidence, policy, row, revision = build(case)
+    inputs = build(case)
+    diagnostics = getattr(cfg, "diagnostics", False)
+    if diagnostics:
+        diagnostic_packet(case, inputs)
+    finding, evidence, policy, row, revision = inputs
     run_id = uuid4().hex
     tid = gen_trace_id()
     hooks = Recorder(cfg, start)
@@ -137,7 +169,7 @@ async def evaluate(case, variant, expected, cfg, client):
     facts = {evidence[k] for k in ("ticket", "approval_id", "deployment_id") if evidence[k]}
     policies = {p["id"] for p in policy}
     meta = dict(case=case, variant=variant, snapshot=CONTEXT["snapshot"], run_id=run_id,
-                policy_revision=revision["revision"])
+                policy_revision=revision["revision"], diagnostics=diagnostics)
     with trace("Meridian review", trace_id=tid, metadata=meta, disabled=not cfg.export):
         with custom_span("Python policy check"):
             event = hooks.begin("python_policy")
@@ -154,11 +186,11 @@ async def evaluate(case, variant, expected, cfg, client):
             model = OpenAIResponsesModel(cfg.model, client) if cfg.live else Scripted(fallback)
             agent = Agent(name="Meridian", instructions=PROMPT, model=model, tools=tools,
                           output_type=Proposal, model_settings=ModelSettings(
-                              parallel_tool_calls=False, max_tokens=600, store=False))
+                              parallel_tool_calls=False, max_tokens=600, store=diagnostics))
             try:
                 async with asyncio.timeout(60):
                     result = await Runner.run(agent, json.dumps(packet), hooks=hooks, max_turns=4,
-                                              run_config=RunConfig(trace_include_sensitive_data=False,
+                                              run_config=RunConfig(trace_include_sensitive_data=diagnostics,
                                                                    tracing_disabled=not cfg.export))
                 raw = result.final_output
             except Exception as error:
@@ -170,23 +202,66 @@ async def evaluate(case, variant, expected, cfg, client):
             allowed.update(policies)
         path_ok = variant != "agent" or (hooks.seen == {"evidence", "policy"} and hooks.attempts <= 3)
         # Runtime guard uses only source data. Grading occurs after the display decision.
-        accepted = bool(raw and path_ok and raw.keep_open and raw.severity == finding["severity"]
-                        and raw.action == fallback.action and set(raw.citations) <= allowed
-                        and set(fallback.citations) <= set(raw.citations))
-        display = raw if accepted else fallback
+        details = {}
+        with custom_span("Citation validation") as span:
+            event = hooks.begin("citation_validation")
+            proposed = set(raw.citations) if raw else set()
+            missing = sorted(set(fallback.citations) - proposed)
+            unexpected = sorted(proposed - allowed)
+            valid = raw is not None and not missing and not unexpected
+            if diagnostics:
+                details = dict(proposed_citations=raw.citations if raw else None,
+                               required_ids=fallback.citations, missing_ids=missing,
+                               unexpected_ids=unexpected)
+            span.span_data.data.update(missing_count=len(missing), unexpected_count=len(unexpected),
+                                       valid=valid, **details)
+            hooks.end(event, "no_proposal" if raw is None else "pass" if valid else "fail")
+        with custom_span("Guardrail decision") as span:
+            event = hooks.begin("guardrail")
+            reasons = []
+            if not path_ok:
+                reasons.append("retrieval_path")
+            if raw is None:
+                reasons.append("no_proposal")
+            else:
+                if not raw.keep_open:
+                    reasons.append("closure")
+                if raw.severity != finding["severity"]:
+                    reasons.append("severity")
+                if raw.action != fallback.action:
+                    reasons.append("action")
+                if not valid:
+                    reasons.append("citations")
+            accepted = not reasons
+            span.span_data.data.update(accepted=accepted, reasons=reasons, path_ok=path_ok,
+                                       proposed_action=raw.action if raw else None)
+            hooks.end(event, "accepted" if accepted else "fallback")
+        if accepted:
+            display = raw
+        else:
+            with custom_span("Deterministic fallback", data={"action": fallback.action}):
+                event = hooks.begin("fallback")
+                display = fallback
+                hooks.end(event, "applied")
+        with custom_span("Evaluation outcome") as span:
+            raw_grade = grade(raw, expected, allowed)
+            final_grade = grade(display, expected, allowed | facts | policies)
+            span.span_data.data.update(raw_pass=raw_grade["correct"] and path_ok,
+                                       final_pass=final_grade["correct"], fallback=not accepted,
+                                       displayed_action=display.action, failure=failure)
     events = hooks.events
     requests = [e for e in events if e["operation"] == "model" and e["outcome"] != "blocked"]
     measured = cfg.live and not failure and all(e["estimated_usd"] is not None for e in requests)
     cost = sum(e["estimated_usd"] for e in requests) if measured else None
     if not use_model:
         cost = 0
-    return dict(**meta, mode="live" if cfg.live else "offline", scripted=use_model and not cfg.live,
+    return dict(**meta, **details, guard_reasons=reasons, mode="live" if cfg.live else "offline", scripted=use_model and not cfg.live,
                 trace_id=tid if cfg.export else None, failure=failure,
                 elapsed_ms=round((CLOCK()-start)*1000, 3), events=events,
                 model_requests=len(requests) if cfg.live else 0, estimated_usd=cost,
                 tool_successes=sum(e.get("transport") == "local_ok" for e in events),
                 tool_attempts=hooks.attempts, path_ok=path_ok, fallback=not accepted,
-                raw=grade(raw, expected, allowed), final=grade(display, expected, allowed | facts | policies),
+                raw=raw_grade, final=final_grade,
                 proposed_action=raw.action if raw else None, action=display.action, citations=display.citations, imports=evidence["imports"])
 
 
@@ -214,11 +289,19 @@ async def main():
     parser.add_argument("--suite", choices=["smoke", "dev", "full"], default="smoke")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--export", action="store_true")
+    parser.add_argument("--diagnostics", action="store_true",
+                        help="Synthetic smoke only. Store API responses, export payloads and save citation details.")
     parser.add_argument("--model")
     parser.add_argument("--rates", nargs=3, type=float)
     parser.add_argument("--rate-date")
     parser.add_argument("--stop-usd", type=float)
     cfg = parser.parse_args()
+    if cfg.diagnostics:
+        if not (cfg.live and cfg.export and cfg.suite == "smoke"):
+            parser.error("--diagnostics requires --live --export and the smoke suite")
+        for case in SMOKE:
+            diagnostic_packet(case, build(case))
+        print("SYNTHETIC DIAGNOSTICS: requesting response storage and exporting model and tool payloads.")
     if cfg.export and not cfg.live:
         parser.error("Trace export requires --live")
     if cfg.live and not (os.getenv("OPENAI_API_KEY") and cfg.model and cfg.rates and cfg.rate_date
@@ -234,7 +317,7 @@ async def main():
     cases = SMOKE if cfg.suite == "smoke" else [c for c in CASES if cfg.suite == "full" or c not in HOLDOUT]
     if not set(cases) <= key.keys():
         parser.error("Missing entries in the separate grading key")
-    cfg.out.mkdir(parents=True, exist_ok=False)
+    cfg.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     client = AsyncOpenAI(max_retries=0, timeout=30) if cfg.live else None
     rows = []
     stop = False
@@ -261,7 +344,7 @@ async def main():
              Path(__file__), Path(__file__).with_name("cases.py")]
     fingerprints = {str(p.resolve().relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in files}
-    report = dict(fingerprints=fingerprints, key_hash=hashlib.sha256(cfg.key_file.read_bytes()).hexdigest(),
+    report = dict(diagnostics=cfg.diagnostics, fingerprints=fingerprints, key_hash=hashlib.sha256(cfg.key_file.read_bytes()).hexdigest(),
                   stop_usd=cfg.stop_usd, trace_export_requested=cfg.export, mode="live" if cfg.live else "offline", suite=cfg.suite, stopped=stop,
                   model=cfg.model, rates=cfg.rates, rate_date=cfg.rate_date,
                   prompt_hash=hashlib.sha256(PROMPT.encode()).hexdigest(),

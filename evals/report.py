@@ -1,4 +1,5 @@
 """Local, self-contained scorecard. Render only allowlisted fields."""
+import json
 from html import escape
 
 
@@ -8,6 +9,26 @@ def show(value):
 
 def money(value):
     return "Unavailable" if value is None else f"${value:.6f}"
+
+
+def trace_link(tid):
+    if not tid:
+        return "—"
+    return (f'<a href="https://platform.openai.com/logs/trace?trace_id={show(tid)}&amp;api=traces" '
+            f'target="_blank" rel="noreferrer">{show(tid)}</a>')
+
+
+def comparison(row):
+    reasons = ", ".join(row.get("guard_reasons", [])) or "none"
+    parts = [f'<p>Proposed <code>{show(row["proposed_action"])}</code> → '
+             f'Displayed <code>{show(row["action"])}</code> · Guard issues: {show(reasons)}</p>']
+    if row.get("diagnostics"):
+        for key, title in [("proposed_citations", "Proposed citations"), ("required_ids", "Required IDs"),
+                           ("missing_ids", "Missing IDs"), ("unexpected_ids", "Unexpected citations")]:
+            value = row[key]
+            text = "No proposal" if value is None else json.dumps(value, ensure_ascii=True)
+            parts.append(f'<p>{title} <code>{show(text)}</code></p>')
+    return "".join(parts)
 
 
 def render(report, rows):
@@ -31,6 +52,9 @@ color:#163447;border:1px solid #b8c8d4;border-radius:6px;margin-right:6px}button
 </style><main><header><small>MERIDIAN BANK &nbsp; / &nbsp; SYNTHETIC APPSEC</small>
 <h1>Review decisions and call history</h1>''',
              f'<p>{banner}</p></header>']
+    if report.get("diagnostics"):
+        parts.append('<p class="warn">Synthetic diagnostics · Response storage and payload export requested. '
+                     'Review citation details before sharing.</p>')
     if report["stopped"]:
         parts.append('<h2 class="warn">Incomplete run · Inspect failures or budget threshold</h2>')
     parts.append('''<h2>Comparison</h2><section><table><tr><th>Workflow</th><th>Runs</th>
@@ -51,7 +75,8 @@ color:#163447;border:1px solid #b8c8d4;border-radius:6px;margin-right:6px}button
         parts.append(f'''<details data-case="{show(row['case'])}" data-flag="{int(flagged)}">
 <summary>{show(row['case'])} · {row['variant']} &nbsp; {show(row['action'])} &nbsp;
 <b class="{'warn' if flagged else ''}">{label}</b> · {row['elapsed_ms']} ms</summary>
-<p>Run <code>{row['run_id']}</code> · Trace <code>{show(row['trace_id'])}</code></p>
+<p>Run <code>{row['run_id']}</code> · Trace <code>{trace_link(row['trace_id'])}</code></p>
+{comparison(row)}
 <p>Evidence {show(", ".join(row["citations"]))} · Failure {show(row["failure"])}</p>
 <table><tr><th>Step</th><th>Start ms</th><th>Time ms</th><th>Transport</th><th>Outcome</th>
 <th>Tokens (input / cached / output)</th><th>Est. cost</th></tr>''')

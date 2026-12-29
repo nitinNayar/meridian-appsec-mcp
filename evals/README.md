@@ -43,3 +43,27 @@ The spend threshold stops subsequent requests after measured usage reaches it. A
 Add `--export` only for an authorised synthetic trace export to OpenAI. By default tracing export is disabled. With export enabled, the SDK is configured to omit sensitive payloads. Check exported metadata and errors before sharing. Open the trace by its ID in the [Traces dashboard](https://platform.openai.com/traces) and compare the run ID with runs.jsonl. An ID alone does not confirm ingestion.
 
 The grader checks exact citation membership, required IDs, severity, action, open status and tool coverage. It cannot judge prose quality. Policy variations use a synthetic extra-document flag for referral. The benchmark does not infer semantic agreement from policy text. Timings include local fixture loading. No ChatGPT subscription usage is inferred.
+
+## Native trace walkthrough
+
+Normal live runs keep response storage off. Add `--export` for payload-redacted SDK tracing. Each trace carries the local run ID, case, variant and policy revision. Open the linked trace from the local HTML report. The following custom spans explain the application decision.
+
+| Span | What to inspect |
+|---|---|
+| Python policy check | Computes the fallback before the model runs |
+| Model usage estimate | Per completed call, total input, cached subset, output, request ID and estimated USD |
+| Lookup outcome | Local function success versus upstream unavailability |
+| Citation validation | Missing and unexpected ID counts against the runtime policy and available evidence |
+| Guardrail decision | Proposed action, tool path and rejection reasons |
+| Deterministic fallback | Only present when Python substitutes its prepared decision |
+| Evaluation outcome | Raw and final grades after the display decision, with no grading key in the prompt |
+
+Usage and lookup spans are annotations. Read elapsed time from the model span or the usage metadata. Do not sum parent and child durations.
+
+### Optional synthetic diagnostics
+
+For a new paid two-case replay, append `--diagnostics` to the live command with `--export --suite smoke`. This requests API response storage and turns on model and function payload capture in OpenAI traces. It also records proposed citations, required IDs, missing IDs and unexpected values in the trace and local artifacts. Treat these artifacts as sensitive. Keep them out of Git and review them before sharing. The CLI rejects other suites and checks both synthetic packets against pinned hashes before the first request. Recheck the actual inputs before updating hashes.
+
+Omit `--diagnostics` to return to redacted operation. Project data controls still apply. Enabling storage cannot restore details from earlier runs. The HTML comparison remains available even if the hosted response panel cannot load.
+
+Run `python -m unittest evals.checks evals.trace_checks -v` in a separate process. Tests use local capture and mocked HTTP. No hosted trace or API credit is needed.
