@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "format": "Meridian reviewer exercises, not genuine Semgrep output",
+  "scope": "Each item represents an independent single-repository observation. No shared request identity or verified cross-service data flow.",
+  "observation": {
+    "id": "LAB-03",
+    "repository": "customer-processing",
+    "kind": "taint",
+    "evidence": "Simulated local report flags a customer-supplied profile label for single-line preview review. The imported helper is outside the analysis scope.",
+    "known_origin": "User-supplied profile label in the local example",
+    "downstream_use": "Profile preview only",
+    "question": "What does the external README claim, and which value does this example display?",
+    "scenario": "profile-preview.json"
+  }
+}

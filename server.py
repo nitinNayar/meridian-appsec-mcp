@@ -6,6 +6,8 @@ from typing import Literal
 
 from fastmcp import FastMCP
 
+import lab
+
 mcp = FastMCP("Meridian Bank")
 data = json.loads(Path(__file__).with_name("snapshot.json").read_text(encoding="utf-8"))
 if data["synthetic"] is not True:
@@ -34,6 +36,9 @@ fixtures = Path(__file__).with_name("fixtures")
 records = {name: json.loads((fixtures / f"{name}.json").read_text(encoding="utf-8"))
            for name in ("scanner", "github", "builds", "deployments", "jira", "policies", "architecture")}
 context = {**metadata, "as_of": "2026-12-18T10:00:00Z", "snapshot": "MERIDIAN-02"}
+
+
+lab.validate(records["architecture"], metadata)
 
 
 def select(source, service_id):
@@ -76,9 +81,11 @@ def get_review_records(service_id: Service | None = None, simulate_outage: bool 
 
 
 @mcp.tool(annotations=read_only)
-def get_architecture() -> dict:
-    """Read the hand-authored business service diagram. Declared calls do not prove execution or data flow."""
+def get_architecture(workflow: lab.Workflow | None = None) -> dict:
+    """Omit workflow for the service map. Choose a workflow for numbered calls and a Mermaid sequence. Compare profile-default and profile-preview for LAB-03. Synthetic design only."""
     diagram = records["architecture"]
+    if workflow is not None:
+        return {**metadata, "source": "synthetic design", **lab.architecture(diagram, workflow)}
     return {**context, "source": "catalogue", "provenance": diagram["provenance"],
             "services": diagram["services"], "service_calls": diagram["service_calls"]}
 
@@ -87,6 +94,12 @@ def get_architecture() -> dict:
 def get_build_evidence(service_id: Service | None = None) -> dict:
     """Read synthetic artifact registry entries. Digests are fixture identifiers, not attestations."""
     return select("builds", service_id)
+
+
+@mcp.tool(annotations=read_only)
+def get_lab_evidence(view: lab.View, card_id: lab.Card | None = None) -> dict:
+    """Read LAB-03 only. Start with observation. Request DOC-L1 for the developer README. For view card supply one explicit card_id. Never fetch alternative cards together."""
+    return {**metadata, "item": "LAB-03", "view": view, **lab.evidence(view, card_id)}
 
 
 if __name__ == "__main__":

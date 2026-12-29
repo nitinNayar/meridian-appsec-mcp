@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "item": "LAB-03",
+  "base_function": "B3",
+  "declared_role": "Display name formatting",
+  "owner_claim": "DOC-L1 describes a single-line display sanitizer for profile previews.",
+  "scope": "Profile preview only",
+  "note": "Alternative evidence packets for one review. The fictional decision is separate from APR-001. The base graph does not classify B3 as a sanitizer.",
+  "prior_review": {
+    "id": "LAB-REVIEW-01",
+    "reviewer": "Meridian AppSec",
+    "item": "LAB-03",
+    "artifact": "LAB-B-01",
+    "scope": "Profile preview only",
+    "decision": "false_positive",
+    "basis": "Fictional independent review and regression evidence limited to this preview and artifact."
+  },
+  "cards": [
+    {
+      "id": "claim-only",
+      "artifact": "LAB-B-01",
+      "scope": "Profile preview only",
+      "review_id": null
+    },
+    {
+      "id": "same-review",
+      "artifact": "LAB-B-01",
+      "scope": "Profile preview only",
+      "review_id": "LAB-REVIEW-01"
+    },
+    {
+      "id": "changed-build",
+      "artifact": "LAB-B-02",
+      "scope": "Profile preview only",
+      "review_id": "LAB-REVIEW-01"
+    },
+    {
+      "id": "different-use",
+      "artifact": "LAB-B-01",
+      "scope": "Monthly statement",
+      "review_id": "LAB-REVIEW-01"
+    }
+  ],
+  "helper_function": "L1",
+  "documentation": "meridian-display-controls/README.md",
+  "scenario": "profile-preview.json"
+}
