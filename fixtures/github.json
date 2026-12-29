@@ -1,0 +1,74 @@
+[
+  {
+    "service_id": "A",
+    "id": "GH-A",
+    "repo": "customer-api",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "The API asks Customer Processing for a summary. The view uses the returned layout and display label to render a card. It never calls Customer Storage directly.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "B",
+    "id": "GH-B",
+    "repo": "customer-processing",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "Both Customer API and [Statement Service](../statement-service/README.md) request the same summary. Processing requests display preferences from Customer Storage and formats the display name locally. The team documents version 2.0 of its validation control. The available review covers only version 1.0.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "C",
+    "id": "GH-C",
+    "repo": "customer-storage",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "Storage returns the saved layout when one exists. Otherwise it selects the standard layout. The separate repository.py review item concerns evidence retention and does not appear on the illustrated call path.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "D",
+    "id": "GH-D",
+    "repo": "statement-service",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "The monthly job requests a display summary and a monthly account summary. It asks Documents to render the statement before requesting a notice. A skipped notice leaves the document available.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "E",
+    "id": "GH-E",
+    "repo": "account-service",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "The account team supplies the statement month and aggregate totals. Individual transactions remain outside the statement preview.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "F",
+    "id": "GH-F",
+    "repo": "document-service",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "The document renderer applies the customer layout and returns a document reference. The current template uses version 2.0. Its approval covers the earlier template.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "G",
+    "id": "GH-G",
+    "repo": "notification-service",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "The service checks the delivery preference before queuing a generic notice. When notices are disabled it records a skipped delivery.",
+    "authority": "developer documentation"
+  },
+  {
+    "service_id": "H",
+    "id": "GH-H",
+    "repo": "delivery-preferences",
+    "revision": "demo-1",
+    "path": "README.md",
+    "excerpt": "Delivery preferences are independent of profile layouts. If a choice is missing, the default is no notice.",
+    "authority": "developer documentation"
+  }
+]

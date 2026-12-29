@@ -1,0 +1,188 @@
+[
+  {
+    "service_id": "A",
+    "repository": "customer-api",
+    "revision": "demo-1",
+    "results": [
+      {
+        "check_id": "demo.review-001",
+        "path": "src/routes.py",
+        "start": {
+          "line": 24,
+          "col": 1,
+          "offset": 368
+        },
+        "end": {
+          "line": 24,
+          "col": 12,
+          "offset": 379
+        },
+        "extra": {
+          "message": "Confirm the fields included in the profile card review.",
+          "severity": "INFO",
+          "metadata": {
+            "finding_id": "FINDING-001",
+            "case_id": "CASE-001",
+            "control_id": "CTRL-002",
+            "category": "security",
+            "synthetic": true
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "service_id": "B",
+    "repository": "customer-processing",
+    "revision": "demo-1",
+    "results": [],
+    "errors": []
+  },
+  {
+    "service_id": "C",
+    "repository": "customer-storage",
+    "revision": "demo-1",
+    "results": [
+      {
+        "check_id": "demo.review-002",
+        "path": "src/repository.py",
+        "start": {
+          "line": 67,
+          "col": 1,
+          "offset": 1056
+        },
+        "end": {
+          "line": 67,
+          "col": 12,
+          "offset": 1067
+        },
+        "extra": {
+          "message": "Request the current review record for preference retention.",
+          "severity": "WARNING",
+          "metadata": {
+            "finding_id": "FINDING-002",
+            "case_id": "CASE-001",
+            "control_id": "CTRL-003",
+            "category": "security",
+            "synthetic": true
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "service_id": "D",
+    "repository": "statement-service",
+    "revision": "demo-1",
+    "results": [
+      {
+        "check_id": "demo.review-003",
+        "path": "src/batch.py",
+        "start": {
+          "line": 10,
+          "col": 1,
+          "offset": 144
+        },
+        "end": {
+          "line": 10,
+          "col": 12,
+          "offset": 155
+        },
+        "extra": {
+          "message": "Confirm the monthly template matches the reviewed field list.",
+          "severity": "INFO",
+          "metadata": {
+            "finding_id": "FINDING-003",
+            "control_id": "CTRL-004",
+            "case_id": "CASE-002",
+            "category": "security",
+            "synthetic": true
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "service_id": "E",
+    "repository": "account-service",
+    "revision": "demo-1",
+    "results": [],
+    "errors": []
+  },
+  {
+    "service_id": "F",
+    "repository": "document-service",
+    "revision": "demo-1",
+    "results": [
+      {
+        "check_id": "demo.review-004",
+        "path": "src/documents.py",
+        "start": {
+          "line": 10,
+          "col": 1,
+          "offset": 144
+        },
+        "end": {
+          "line": 10,
+          "col": 12,
+          "offset": 155
+        },
+        "extra": {
+          "message": "Request a review of the revised PDF template.",
+          "severity": "WARNING",
+          "metadata": {
+            "finding_id": "FINDING-004",
+            "control_id": "CTRL-006",
+            "case_id": "CASE-002",
+            "category": "security",
+            "synthetic": true
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "service_id": "G",
+    "repository": "notification-service",
+    "revision": "demo-1",
+    "results": [
+      {
+        "check_id": "demo.review-005",
+        "path": "src/notices.py",
+        "start": {
+          "line": 10,
+          "col": 1,
+          "offset": 144
+        },
+        "end": {
+          "line": 10,
+          "col": 12,
+          "offset": 155
+        },
+        "extra": {
+          "message": "Collect the approval record for the notice wording.",
+          "severity": "WARNING",
+          "metadata": {
+            "finding_id": "FINDING-005",
+            "control_id": "CTRL-007",
+            "case_id": "CASE-002",
+            "category": "security",
+            "synthetic": true
+          }
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "service_id": "H",
+    "repository": "delivery-preferences",
+    "revision": "demo-1",
+    "results": [],
+    "errors": []
+  }
+]

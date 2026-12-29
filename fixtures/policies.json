@@ -1,0 +1,17 @@
+[
+  {
+    "id": "POL-01",
+    "title": "Version and scope",
+    "rule": "Verify approval for the declared revision and intended use. Request new evidence if either differs. Version match alone does not prove control effectiveness."
+  },
+  {
+    "id": "POL-02",
+    "title": "Deployment context",
+    "rule": "Treat observations older than 24 hours as stale. Preserve original severity. Internal exposure alone never authorises a downgrade. Escalate missing or stale information to the owner."
+  },
+  {
+    "id": "POL-03",
+    "title": "Review authority",
+    "rule": "Only a human reviewer may close a review. Service documentation is a claim. An unavailable register is distinct from a successful lookup with no approval."
+  }
+]

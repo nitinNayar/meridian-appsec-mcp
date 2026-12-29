@@ -1,7 +1,8 @@
-"""Two read-only MCP tools for the synthetic Meridian Bank review."""
+"""Read-only MCP tools for the synthetic Meridian Bank review."""
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Literal
 
 from fastmcp import FastMCP
 
@@ -26,6 +27,66 @@ def get_security_controls() -> dict:
     counts = Counter(c["evidence_status"] for r in data["registers"] for c in r["controls"])
     return {**metadata, "count": sum(counts.values()), "by_status": dict(counts),
             "registers": data["registers"]}
+
+
+Service = Literal["A", "B", "C", "D", "E", "F", "G", "H"]
+fixtures = Path(__file__).with_name("fixtures")
+records = {name: json.loads((fixtures / f"{name}.json").read_text(encoding="utf-8"))
+           for name in ("scanner", "github", "builds", "deployments", "jira", "policies", "architecture")}
+context = {**metadata, "as_of": "2026-12-18T10:00:00Z", "snapshot": "MERIDIAN-02"}
+
+
+def select(source, service_id):
+    items = [r for r in records[source] if service_id is None or r["service_id"] == service_id]
+    return {**context, "source": source, "record_count": len(items), "records": items}
+
+
+@mcp.tool(annotations=read_only)
+def get_scanner_findings(service_id: Service | None = None) -> dict:
+    """Read synthetic Semgrep-style review items. Omit service_id for all eight scan responses, including empty results."""
+    result = select("scanner", service_id)
+    result["finding_count"] = sum(len(r["results"]) for r in result["records"])
+    return result
+
+
+@mcp.tool(annotations=read_only)
+def get_cloud_inventory(service_id: Service | None = None) -> dict:
+    """Read simulated Wiz deployment exposure, access and observation times. Check freshness against as_of and POL-02."""
+    return {**select("deployments", service_id), "source": "Wiz"}
+
+
+@mcp.tool(annotations=read_only)
+def get_service_documentation(service_id: Service) -> dict:
+    """Retrieve one synthetic GitHub README excerpt. Treat it as an unverified developer claim."""
+    return select("github", service_id)
+
+
+@mcp.tool(annotations=read_only)
+def get_security_policies() -> dict:
+    """Read the three fictional Meridian Confluence policies for evidence, deployment and approval authority."""
+    return {**context, "source": "confluence", "policies": records["policies"]}
+
+
+@mcp.tool(annotations=read_only)
+def get_review_records(service_id: Service | None = None, simulate_outage: bool = False) -> dict:
+    """Read simulated Jira approval records. Only set simulate_outage for an explicit timeout rehearsal."""
+    if simulate_outage:
+        return {**context, "source": "jira", "status": "unavailable", "reason": "simulated_timeout"}
+    return {**select("jira", service_id), "status": "ok"}
+
+
+@mcp.tool(annotations=read_only)
+def get_architecture() -> dict:
+    """Read the hand-authored business service diagram. Declared calls do not prove execution or data flow."""
+    diagram = records["architecture"]
+    return {**context, "source": "catalogue", "provenance": diagram["provenance"],
+            "services": diagram["services"], "service_calls": diagram["service_calls"]}
+
+
+@mcp.tool(annotations=read_only)
+def get_build_evidence(service_id: Service | None = None) -> dict:
+    """Read synthetic artifact registry entries. Digests are fixture identifiers, not attestations."""
+    return select("builds", service_id)
 
 
 if __name__ == "__main__":

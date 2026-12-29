@@ -1,0 +1,272 @@
+{
+  "id": "ARCH-001",
+  "title": "Meridian Bank · Profiles and monthly statements",
+  "revision": 2,
+  "provenance": "synthetic, hand-authored",
+  "services": [
+    {
+      "id": "A",
+      "name": "Customer API",
+      "repo": "customer-api",
+      "owner": "Digital Banking"
+    },
+    {
+      "id": "B",
+      "name": "Customer Processing",
+      "repo": "customer-processing",
+      "owner": "Customer Engineering"
+    },
+    {
+      "id": "C",
+      "name": "Customer Storage",
+      "repo": "customer-storage",
+      "owner": "Data Engineering"
+    },
+    {
+      "id": "D",
+      "name": "Statement Service",
+      "repo": "statement-service",
+      "owner": "Statements"
+    },
+    {
+      "id": "E",
+      "name": "Account Service",
+      "repo": "account-service",
+      "owner": "Core Banking"
+    },
+    {
+      "id": "F",
+      "name": "Document Service",
+      "repo": "document-service",
+      "owner": "Document Operations"
+    },
+    {
+      "id": "G",
+      "name": "Notification Service",
+      "repo": "notification-service",
+      "owner": "Customer Communications"
+    },
+    {
+      "id": "H",
+      "name": "Delivery Preferences",
+      "repo": "delivery-preferences",
+      "owner": "Customer Choices"
+    }
+  ],
+  "service_calls": [
+    {
+      "id": "AB",
+      "caller": "A",
+      "callee": "B",
+      "operation": "Request profile summary"
+    },
+    {
+      "id": "BC",
+      "caller": "B",
+      "callee": "C",
+      "operation": "Read display preferences"
+    },
+    {
+      "id": "DB",
+      "caller": "D",
+      "callee": "B",
+      "operation": "Request profile summary"
+    },
+    {
+      "id": "DE",
+      "caller": "D",
+      "callee": "E",
+      "operation": "Summarise month"
+    },
+    {
+      "id": "DF",
+      "caller": "D",
+      "callee": "F",
+      "operation": "Render statement"
+    },
+    {
+      "id": "DG",
+      "caller": "D",
+      "callee": "G",
+      "operation": "Request notice"
+    },
+    {
+      "id": "GH",
+      "caller": "G",
+      "callee": "H",
+      "operation": "Read delivery choice"
+    }
+  ],
+  "functions": [
+    {
+      "id": "A1",
+      "service": "A",
+      "label": "routes.show_profile()"
+    },
+    {
+      "id": "A2",
+      "service": "A",
+      "label": "profiles.request_summary()"
+    },
+    {
+      "id": "A3",
+      "service": "A",
+      "label": "views.render_card()"
+    },
+    {
+      "id": "B1",
+      "service": "B",
+      "label": "summary.build_summary()"
+    },
+    {
+      "id": "B2",
+      "service": "B",
+      "label": "preferences.load_display_options()"
+    },
+    {
+      "id": "B3",
+      "service": "B",
+      "label": "labels.format_display_name()"
+    },
+    {
+      "id": "C1",
+      "service": "C",
+      "label": "preferences.read_settings()"
+    },
+    {
+      "id": "C2",
+      "service": "C",
+      "label": "defaults.standard_layout()"
+    },
+    {
+      "id": "D1",
+      "service": "D",
+      "label": "batch.create_statement()"
+    },
+    {
+      "id": "D2",
+      "service": "D",
+      "label": "statements.assemble()"
+    },
+    {
+      "id": "E1",
+      "service": "E",
+      "label": "accounts.month_summary()"
+    },
+    {
+      "id": "E2",
+      "service": "E",
+      "label": "totals.combine()"
+    },
+    {
+      "id": "F1",
+      "service": "F",
+      "label": "documents.render_pdf()"
+    },
+    {
+      "id": "F2",
+      "service": "F",
+      "label": "templates.apply_layout()"
+    },
+    {
+      "id": "G1",
+      "service": "G",
+      "label": "notices.prepare()"
+    },
+    {
+      "id": "G2",
+      "service": "G",
+      "label": "queue.enqueue()"
+    },
+    {
+      "id": "H1",
+      "service": "H",
+      "label": "choices.read()"
+    },
+    {
+      "id": "H2",
+      "service": "H",
+      "label": "defaults.no_notice()"
+    }
+  ],
+  "function_calls": [
+    {
+      "caller": "A1",
+      "callee": "A2"
+    },
+    {
+      "caller": "A1",
+      "callee": "A3"
+    },
+    {
+      "caller": "A2",
+      "callee": "B1",
+      "service_call": "AB"
+    },
+    {
+      "caller": "B1",
+      "callee": "B2"
+    },
+    {
+      "caller": "B1",
+      "callee": "B3"
+    },
+    {
+      "caller": "B2",
+      "callee": "C1",
+      "service_call": "BC"
+    },
+    {
+      "caller": "C1",
+      "callee": "C2",
+      "condition": "No saved preferences"
+    },
+    {
+      "caller": "D1",
+      "callee": "D2"
+    },
+    {
+      "caller": "E1",
+      "callee": "E2"
+    },
+    {
+      "caller": "F1",
+      "callee": "F2"
+    },
+    {
+      "caller": "G1",
+      "callee": "G2",
+      "condition": "Notices enabled"
+    },
+    {
+      "caller": "H1",
+      "callee": "H2",
+      "condition": "No saved choice"
+    },
+    {
+      "caller": "D1",
+      "callee": "B1",
+      "service_call": "DB"
+    },
+    {
+      "caller": "D1",
+      "callee": "E1",
+      "service_call": "DE"
+    },
+    {
+      "caller": "D1",
+      "callee": "F1",
+      "service_call": "DF"
+    },
+    {
+      "caller": "D1",
+      "callee": "G1",
+      "service_call": "DG"
+    },
+    {
+      "caller": "G1",
+      "callee": "H1",
+      "service_call": "GH"
+    }
+  ]
+}

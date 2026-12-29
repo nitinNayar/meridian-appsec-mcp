@@ -1,0 +1,139 @@
+[
+  {
+    "service_id": "A",
+    "ticket": "APPSEC-101",
+    "control_id": "CTRL-002",
+    "owner": "Digital Banking",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-002",
+        "control_id": "CTRL-002",
+        "reviewed_version": "1.0",
+        "scope": "Display only the approved label and layout fields.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-001"
+    ]
+  },
+  {
+    "service_id": "B",
+    "ticket": "APPSEC-102",
+    "control_id": "CTRL-001",
+    "owner": "Customer Engineering",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-001",
+        "control_id": "CTRL-001",
+        "reviewed_version": "1.0",
+        "scope": "Use the reviewed display format when preparing profile labels.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-001",
+      "CASE-002"
+    ]
+  },
+  {
+    "service_id": "C",
+    "ticket": "APPSEC-103",
+    "control_id": "CTRL-003",
+    "owner": "Data Engineering",
+    "policy_id": "POL-01",
+    "approvals": [],
+    "cases": [
+      "CASE-001"
+    ]
+  },
+  {
+    "service_id": "D",
+    "ticket": "APPSEC-104",
+    "control_id": "CTRL-004",
+    "owner": "Statements",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-004",
+        "control_id": "CTRL-004",
+        "reviewed_version": "1.0",
+        "scope": "Include only the agreed display fields and monthly totals.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-002"
+    ]
+  },
+  {
+    "service_id": "E",
+    "ticket": "APPSEC-105",
+    "control_id": "CTRL-005",
+    "owner": "Core Banking",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-005",
+        "control_id": "CTRL-005",
+        "reviewed_version": "1.0",
+        "scope": "Return monthly totals without transaction descriptions.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-002"
+    ]
+  },
+  {
+    "service_id": "F",
+    "ticket": "APPSEC-106",
+    "control_id": "CTRL-006",
+    "owner": "Document Operations",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-006",
+        "control_id": "CTRL-006",
+        "reviewed_version": "1.0",
+        "scope": "Obtain approval for each template revision.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-002"
+    ]
+  },
+  {
+    "service_id": "G",
+    "ticket": "APPSEC-107",
+    "control_id": "CTRL-007",
+    "owner": "Customer Communications",
+    "policy_id": "POL-01",
+    "approvals": [],
+    "cases": [
+      "CASE-002"
+    ]
+  },
+  {
+    "service_id": "H",
+    "ticket": "APPSEC-108",
+    "control_id": "CTRL-008",
+    "owner": "Customer Choices",
+    "policy_id": "POL-01",
+    "approvals": [
+      {
+        "id": "APR-008",
+        "control_id": "CTRL-008",
+        "reviewed_version": "1.0",
+        "scope": "Do not send a notice without an enabled preference.",
+        "reviewer": "Application Security"
+      }
+    ],
+    "cases": [
+      "CASE-002"
+    ]
+  }
+]
