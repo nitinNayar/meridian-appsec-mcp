@@ -91,3 +91,7 @@ In another terminal in this folder run `.venv/bin/python check.py http://127.0.0
 Confirm Gateway deploys the master branch and verify the deployed commit. Review snapshot changes before pushing. Keep snapshot.json and fixtures/ together. Update them explicitly when source records change. If ChatGPT lists fewer than eleven tools after rollout, refresh tool discovery and verify the eleven names before recording.
 
 [Gateway guide](https://gofastmcp.com/docs/deployment/fastmcp-gateway) · [ChatGPT plugin quickstart](https://developers.openai.com/plugins/quickstart)
+
+## Stage 4 · Local evaluations
+
+See the [separate SDK replay](evals/README.md) for workflow comparisons, tool outcomes and estimated API usage.
