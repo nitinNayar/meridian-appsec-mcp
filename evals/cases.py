@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from review import Review
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ class Proposal(BaseModel):
     action: Literal["verify_scope", "request_approval", "request_revision_review",
                     "review_scope", "review_revocation", "retry_jira",
                     "escalate_conflict", "refresh_cloud", "close", "suppress"]
-    citations: list[str]
+    citations: list[str] = Field(description="One bare evidence ID per item. No prose or labels.")
     keep_open: bool
 
 

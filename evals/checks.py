@@ -144,3 +144,22 @@ class Checks(IsolatedAsyncioTestCase):
                 diagnostic_packet(case, inputs)
         with self.assertRaises(ValueError):
             diagnostic_packet("FINDING-001", build("FINDING-001"))
+
+    async def test_outage_with_prose_and_wrong_action(self):
+        bad = self.good.model_copy(update={"action": "request_approval",
+                                           "citations": ["Finding FINDING-005 on control CTRL-007"]})
+        with patch("evals.runner.Scripted", return_value=Scripted(bad)):
+            row = await evaluate("ALT-03", "agent", self.expected, self.config, None)
+        self.assertEqual(row["guard_reasons"], ["action", "citations"])
+        self.assertEqual(row["action"], "retry_jira")
+        self.assertFalse(row["raw"]["correct"])
+        self.assertTrue(row["final"]["correct"])
+
+    def test_trace_receipt(self):
+        from .runner import trace_receipt
+        response = SimpleNamespace(status_code=400, headers={"x-request-id": "req_123"},
+                                   read=lambda: None, json=lambda: {"error": "metadata secret"})
+        with patch("builtins.print") as output:
+            trace_receipt(response)
+        self.assertEqual(json.loads(output.call_args.args[1]),
+                         {"http_status": 400, "request_id": "req_123", "field_hints": ["metadata"]})
