@@ -134,7 +134,12 @@ def evidence(view, card_id):
         return {"source": library["documentation"], "claim_id": library["claim_id"],
                 "evidence_type": "developer claim", "readme": readme}
     card = cards[card_id]
-    result = {"card": card}
+    comparison = {"artifact_match": None, "scope_match": None}
+    result = {"card": card, "exact_comparison": comparison}
     if card["review_id"] is not None:
-        result["prior_review"] = packet["prior_review"]
+        prior = packet["prior_review"]
+        result["prior_review"] = prior
+        for field in ("artifact", "scope"):
+            if prior.get(field) and card.get(field):
+                comparison[field + "_match"] = prior[field] == card[field]
     return result
